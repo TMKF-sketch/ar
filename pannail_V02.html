@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>pannail_V02.html | Lueur Photo × Glow Prototype</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --panel: #171b26;
+      --card: rgba(255, 255, 255, 0.05);
+      --line: rgba(255, 255, 255, 0.12);
+      --gold: #d4af37;
+      --text: #f3f5f8;
+      --muted: #99a1b0;
+      --glow: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top, #1b2234 0%, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 48px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .logo {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0.2em;
+    }
+
+    .ver {
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pan-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pan-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pan-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #23293a;
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .pan-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .pan-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .pan-bubble {
+      background: rgba(10, 12, 18, 0.7);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button, .file-label {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.18s ease;
+    }
+
+    button:active, .file-label:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e5c158, #b3861e);
+      color: #111;
+      border: none;
+      font-weight: 700;
+    }
+
+    .file-label {
+      border-style: dashed;
+      border-color: rgba(212, 175, 55, 0.5);
+      color: var(--gold);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Main Photo Stage with Tap-to-Glow */
+    .stage {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .glow-colors {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-dot.active {
+      border-color: #fff;
+      transform: scale(1.15);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #10131b;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.35s ease;
+    }
+
+    .photo-frame.night-mode img {
+      filter: brightness(0.68) contrast(1.08);
+    }
+
+    /* Fallback Demo Visual when no local photos loaded */
+    .demo-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #2d2438 0%, #171c2b 55%, #3b281c 100%);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .led-spot {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: #fff;
+      box-shadow:
+        0 0 8px 3px #fff,
+        0 0 22px 10px var(--glow),
+        0 0 44px 20px var(--glow);
+      animation: ledPulse 1.5s infinite alternate;
+    }
+
+    @keyframes ledPulse {
+      0% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stage-actions button {
+      flex: 1;
+    }
+
+    .picked-log {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .picked-log.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">LUEUR</div>
+      <div class="ver">pannail_V02.html（粗いイメージ）</div>
+    </div>
+
+    <div class="pan-box">
+      <div class="pan-row">
+        <div class="pan-icon">🐿️</div>
+        <div>
+          <div class="pan-title">パンちゃん（気まぐれ誘導AI）</div>
+          <div class="pan-sub">過去写真 × 光るネイル ＝ 適当に流す係</div>
+        </div>
+      </div>
+      <div class="pan-bubble" id="panTalk">
+        けいこの過去写真に、勝手に光を足してみたよ！ここ光らせたら面白くない？知らんけど〜！
+      </div>
+      <div class="btn-row">
+        <label class="file-label" for="folderInput">
+          📁 写真フォルダを選ぶ
+        </label>
+        <input type="file" id="folderInput" accept="image/*" webkitdirectory multiple />
+        <button class="btn-primary" id="randomPickBtn" type="button">
+          🎲 適当に推してもらう
+        </button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-top">
+        <span id="photoLabel">DEMO：写真タップでLED発光</span>
+        <div class="glow-colors" id="colorPicker">
+          <div class="color-dot active" data-color="#ffd166" style="background:#ffd166;" title="ゴールド"></div>
+          <div class="color-dot" data-color="#4cc9f0" style="background:#4cc9f0;" title="シアン"></div>
+          <div class="color-dot" data-color="#ff758f" style="background:#ff758f;" title="ローズ"></div>
+          <div class="color-dot" data-color="#80ed99" style="background:#80ed99;" title="ミント"></div>
+        </div>
+      </div>
+
+      <div class="photo-frame night-mode" id="photoFrame">
+        <div class="demo-bg" id="demoBg">
+          <div>💅 けいこの実績写真エリア（イメージ）</div>
+          <div>画像フォルダを選ぶと実写真に切り替わります</div>
+          <div>写真の中の「光らせたい指先」をタップしてみてください</div>
+        </div>
+        <img id="nailImg" alt="ネイル実績" style="display:none;" />
+        <div class="led-spot" id="ledSpot" style="left: 55%; top: 48%;"></div>
+      </div>
+
+      <div class="stage-actions">
+        <button id="dimBtn" type="button">🌙 暗がり発光：ON</button>
+        <button id="clearLedBtn" type="button">光リセット</button>
+        <button class="btn-primary" id="goBtn" type="button">これで流される！</button>
+      </div>
+
+      <div class="picked-log" id="pickedLog"></div>
+    </div>
+  </div>
+
+  <script>
+    const PAN_LINES = [
+      "この雰囲気に指先だけピカリと光らせたら、なんか強そうじゃない？知らんけど〜！",
+      "一ヶ月で変わるんだし、深い意味なんていらないっしょ！これにしよ！知らんけど〜！",
+      "暗闇でスマホかざしたとき、ここが光ったらちょっとニヤけるよね。知らんけど〜！",
+      "けいこの腕なら何でもいい感じになるから、パンのノリに乗っかってみる？知らんけど〜！"
+    ];
+
+    let photos = [];
+    let currentPhotoName = "DEMO_NAIL_01";
+    let currentGlowColor = "#ffd166";
+    let ledPos = { x: 55, y: 48 };
+    let lineIdx = 0;
+
+    const folderInput = document.getElementById("folderInput");
+    const nailImg = document.getElementById("nailImg");
+    const demoBg = document.getElementById("demoBg");
+    const photoFrame = document.getElementById("photoFrame");
+    const ledSpot = document.getElementById("ledSpot");
+    const photoLabel = document.getElementById("photoLabel");
+    const panTalk = document.getElementById("panTalk");
+    const randomPickBtn = document.getElementById("randomPickBtn");
+    const dimBtn = document.getElementById("dimBtn");
+    const clearLedBtn = document.getElementById("clearLedBtn");
+    const goBtn = document.getElementById("goBtn");
+    const pickedLog = document.getElementById("pickedLog");
+    const colorDots = document.querySelectorAll(".color-dot");
+
+    function setGlowColor(hex) {
+      currentGlowColor = hex;
+      photoFrame.style.setProperty("--glow", hex);
+      colorDots.forEach(d => d.classList.toggle("active", d.dataset.color === hex));
+    }
+
+    function placeLed(xPercent, yPercent) {
+      ledPos = { x: xPercent, y: yPercent };
+      ledSpot.style.display = "block";
+      ledSpot.style.left = `${xPercent}%`;
+      ledSpot.style.top = `${yPercent}%`;
+    }
+
+    folderInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith("image/"));
+      if (!files.length) return;
+      photos = files.map(f => ({
+        name: f.name,
+        url: URL.createObjectURL(f)
+      }));
+      showRandomPhoto();
+    });
+
+    function showRandomPhoto() {
+      lineIdx = (lineIdx + 1) % PAN_LINES.length;
+      panTalk.textContent = PAN_LINES[lineIdx];
+
+      const rx = 20 + Math.floor(Math.random() * 60);
+      const ry = 20 + Math.floor(Math.random() * 60);
+      placeLed(rx, ry);
+
+      if (photos.length > 0) {
+        const picked = photos[Math.floor(Math.random() * photos.length)];
+        currentPhotoName = picked.name;
+        nailImg.src = picked.url;
+        nailImg.style.display = "block";
+        demoBg.style.display = "none";
+        photoLabel.textContent = `${picked.name}（${photos.length}枚中）`;
+      } else {
+        currentPhotoName = `DEMO_NAIL_0${(lineIdx % 4) + 1}`;
+        photoLabel.textContent = `${currentPhotoName}（タップで発光位置変更）`;
+      }
+    }
+
+    photoFrame.addEventListener("click", (e) => {
+      const rect = photoFrame.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      placeLed(x.toFixed(1), y.toFixed(1));
+    });
+
+    colorDots.forEach(dot => {
+      dot.addEventListener("click", () => setGlowColor(dot.dataset.color));
+    });
+
+    dimBtn.addEventListener("click", () => {
+      const isNight = photoFrame.classList.toggle("night-mode");
+      dimBtn.textContent = isNight ? "🌙 暗がり発光：ON" : "☀️ 通常明度：OFF";
+    });
+
+    clearLedBtn.addEventListener("click", () => {
+      ledSpot.style.display = "none";
+    });
+
+    randomPickBtn.addEventListener("click", showRandomPhoto);
+
+    goBtn.addEventListener("click", () => {
+      pickedLog.classList.add("show");
+      pickedLog.innerHTML = `
+        <strong>流されて決定！</strong><br>
+        対象：<code>${currentPhotoName}</code> ／ 発光色：<code>${currentGlowColor}</code> ／ 位置：(${ledPos.x}%, ${ledPos.y}%)<br>
+        パンちゃん：「いいじゃんいいじゃん！あとはけいこに丸投げでOK〜！」
+      `;
+    });
+
+    setGlowColor(currentGlowColor);
+  </script>
+</body>
+</html>
