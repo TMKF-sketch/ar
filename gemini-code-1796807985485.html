@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>パンの気まぐれネイル | Lueur Smart Nail Selection (Proto)</title>
+  <style>
+    :root {
+      --bg-deep: #0d0f14;
+      --bg-card: rgba(255, 255, 255, 0.05);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --gold-accent: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --text-main: #f4f5f7;
+      --text-muted: #9aa0ac;
+      --pan-bubble: #1d2230;
+      --glow-color: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top center, #1b2030 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 40px;
+    }
+
+    /* Header: Lueur Branding */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 22px;
+      letter-spacing: 0.22em;
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--gold-accent);
+      margin-top: 2px;
+    }
+
+    .proto-badge {
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold-accent);
+    }
+
+    /* Pan-chan Stage */
+    .pan-stage {
+      background: var(--pan-bubble);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pan-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pan-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3a4259, #1f2433);
+      border: 2px solid var(--gold-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+      animation: floatPan 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatPan {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
+
+    /* Cute Momonga SVG inside Avatar */
+    .pan-avatar svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .pan-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pan-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pan-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .pan-speech {
+      background: rgba(13, 15, 20, 0.65);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #fff;
+      border-left: 3px solid var(--gold-accent);
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .pan-hook-tag {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--gold-accent);
+      background: rgba(212, 175, 55, 0.14);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      width: fit-content;
+    }
+
+    /* Mood Quick Triggers */
+    .mood-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mood-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .mood-btn:hover, .mood-btn.active {
+      border-color: var(--gold-accent);
+      background: rgba(212, 175, 55, 0.16);
+      color: #fff;
+    }
+
+    .shuffle-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #e5c158, #b88d25);
+      color: #111;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .shuffle-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Nail Candidates Section */
+    .section-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nail-card.selected {
+      border-color: var(--gold-accent);
+      background: rgba(212, 175, 55, 0.09);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.18);
+    }
+
+    /* Simulated Nail Chip Preview with Smart Nail LED Glow */
+    .chip-stage {
+      width: 82px;
+      height: 104px;
+      border-radius: 14px;
+      background: #141720;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .nail-chip {
+      width: 38px;
+      height: 64px;
+      border-radius: 19px 19px 12px 12px;
+      position: relative;
+      transition: all 0.35s ease;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.45), 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Smart Nail Embedded Micro-LED */
+    .smart-led {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .chip-stage.glowing .smart-led {
+      background: #fff;
+      box-shadow:
+        0 0 8px 4px #fff,
+        0 0 18px 8px var(--chip-glow),
+        0 0 32px 14px var(--chip-glow);
+      animation: pulseLed 1.4s infinite alternate;
+    }
+
+    .chip-stage.glowing .nail-chip {
+      box-shadow:
+        inset 0 0 14px var(--chip-glow),
+        0 0 20px var(--chip-glow);
+    }
+
+    @keyframes pulseLed {
+      0% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: 4px;
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .card-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-badge-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e6f0;
+    }
+
+    .time-pill {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-glow-toggle {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-glow-toggle.active {
+      border-color: var(--gold-accent);
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-accent);
+      font-weight: 700;
+    }
+
+    .btn-decide {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: none;
+      background: #f4f5f7;
+      color: #111;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Decision Modal / Toast */
+    .result-banner {
+      display: none;
+      background: linear-gradient(135deg, #23293a, #151822);
+      border: 1px solid var(--gold-accent);
+      border-radius: 16px;
+      padding: 16px;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-banner.show {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-accent);
+    }
+
+    .result-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #fff;
+    }
+
+    .json-preview {
+      font-family: monospace;
+      font-size: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px;
+      border-radius: 8px;
+      color: #8ce99a;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span class="brand-title">LUEUR</span>
+        <span class="brand-sub">SMART NAIL &amp; ARCHIVE CURATOR</span>
+      </div>
+      <span class="proto-badge">PROTO v0.1 / 独立検証機</span>
+    </header>
+
+    <!-- Pan-chan Navigation Stage -->
+    <section class="pan-stage">
+      <div class="pan-header">
+        <div class="pan-avatar" aria-hidden="true">
+          <!-- Cute Momonga SVG -->
+          <svg viewBox="0 0 64 64" fill="none">
+            <ellipse cx="16" cy="24" rx="9" ry="11" fill="#c9b8a3" transform="rotate(-25 16 24)"/>
+            <ellipse cx="48" cy="24" rx="9" ry="11" fill="#c9b8a3" transform="rotate(25 48 24)"/>
+            <ellipse cx="32" cy="36" rx="20" ry="17" fill="#e6dccf"/>
+            <ellipse cx="32" cy="40" rx="14" ry="11" fill="#ffffff"/>
+            <circle cx="24" cy="33" r="4.2" fill="#1a1c23"/>
+            <circle cx="40" cy="33" r="4.2" fill="#1a1c23"/>
+            <circle cx="25.2" cy="31.8" r="1.4" fill="#ffffff"/>
+            <circle cx="41.2" cy="31.8" r="1.4" fill="#ffffff"/>
+            <ellipse cx="32" cy="38" rx="2.4" ry="1.6" fill="#e07a7a"/>
+            <path d="M29 41 Q32 44 35 41" stroke="#5c5349" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="pan-meta">
+          <div class="pan-name">モモンガAI：パンちゃん</div>
+          <div class="pan-role">無責任ネイルソムリエ（知らんけど担当）</div>
+        </div>
+      </div>
+
+      <div class="pan-speech" id="panSpeech">
+        <span class="pan-hook-tag" id="panThemeTag">本日の気まぐれ電波</span>
+        <div id="panMessage">
+          そろそろクリスマスなので、「フライドチキン」のネイルがカワイイと思うよ！知らんけど〜！
+        </div>
+      </div>
+
+      <div class="mood-bar">
+        <button class="mood-btn active" data-mood="random">🎲 完全におまかせ</button>
+        <button class="mood-btn" data-mood="calm">🌙 静かに癒やされたい</button>
+        <button class="mood-btn" data-mood="sparkle">✨ とにかく光らせたい</button>
+      </div>
+
+      <button class="shuffle-btn" id="shuffleBtn">
+        パンちゃんに別の無責任な提案をさせる
+      </button>
+    </section>
+
+    <div class="section-label">
+      <span>けいこの過去実績アーカイブから自動翻訳（3案）</span>
+      <span>チップタップで発光</span>
+    </div>
+
+    <!-- 3 Curated Nail Cards -->
+    <section class="cards-grid" id="cardsGrid"></section>
+
+    <!-- Decision Output Banner -->
+    <section class="result-banner" id="resultBanner">
+      <div class="result-title">✨ 流されて決定しました！（Lueur 施術オーダー仮確定）</div>
+      <div class="result-body" id="resultText"></div>
+      <pre class="json-preview" id="jsonPreview"></pre>
+    </section>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      {
+        mood: "random",
+        tag: "季節の無責任フック：クリスマス直前",
+        speech: "そろそろクリスマスなので、「フライドチキン」のネイルがカワイイと思うよ！表面がカリッと光ったら最高じゃない？知らんけど〜！",
+        cards: [
+          {
+            id: "ARC-1042",
+            role: "上品着地・王道",
+            time: "目安 90分",
+            title: "キャラメルアンバー × 微粒子マグネット",
+            desc: "チキンのこんがり感を大人っぽく昇華。奥行きのある琥珀色マグネットに極細ゴールドライン。",
+            gradient: "linear-gradient(160deg, #b56c2c 0%, #6e3512 65%, #3d1c08 100%)",
+            glowColor: "#ffb703",
+            autoGlow: true
+          },
+          {
+            id: "ARC-0891",
+            role: "スマートネイル特化",
+            time: "目安 105分",
+            title: "シャンパンゴールド箔 × 透け感シアー",
+            desc: "スパイス風の金箔下にNFC発光チップを仕込み、スマホをかざすと指先からシャンパンの泡のように発光。",
+            gradient: "linear-gradient(160deg, #f3e5c8 0%, #d4af37 55%, #8c6d1f 100%)",
+            glowColor: "#fff3b0",
+            autoGlow: true
+          },
+          {
+            id: "ARC-2210",
+            role: "少し冒険・ニュアンス",
+            time: "目安 90分",
+            title: "焦がしバターブロンズ × 立体ミラー",
+            desc: "
